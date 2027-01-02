@@ -134,34 +134,35 @@ export function EntitiesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <div className="space-y-3.5 sm:space-y-4 lg:space-y-6">
+      <div className="flex items-center justify-between gap-2 sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
             Entidades Públicas
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Municipalidades, códigos de Unidad Ejecutora SIAF, oficinas frecuentes y directorio de contactos.
+          <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 sm:text-xs lg:mt-1 lg:line-clamp-none lg:text-sm">
+            Municipalidades, códigos UE SIAF, oficinas frecuentes y contactos.
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 sm:self-auto"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 sm:rounded-xl sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm"
         >
-          <Plus className="h-4 w-4" />
-          Nueva Entidad
+          <Plus className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+          <span className="sm:hidden">Nueva</span>
+          <span className="hidden sm:inline">Nueva Entidad</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-5">
         {entities.map((entity) => {
           const dossierCount = dossiers.filter((d) => d.entityId === entity.id).length;
           return (
             <article
               key={entity.id}
-              className="flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6"
+              className="flex flex-col rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4 lg:rounded-2xl lg:p-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">

@@ -127,19 +127,19 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5 sm:space-y-4 lg:space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
           Configuración
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs lg:mt-1 lg:text-sm">
           Administra tus empresas (multi-RUC), reglas del semáforo y respaldo de datos.
         </p>
       </div>
 
       {/* CRUD Empresas (RUCs) */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+      <section className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-xs lg:rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-3 sm:px-5 sm:py-3.5 lg:gap-3 lg:px-6 lg:py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
               <Building2 className="h-4.5 w-4.5" />
@@ -212,9 +212,9 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:gap-6">
         {/* Umbrales del semáforo */}
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4 lg:rounded-2xl lg:p-6">
           <div className="mb-4 flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <SlidersHorizontal className="h-4.5 w-4.5" />
@@ -291,7 +291,7 @@ export function SettingsPage() {
         </section>
 
         {/* Exportación y datos de prueba */}
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs sm:p-4 lg:rounded-2xl lg:p-6">
           <h2 className="text-base font-bold text-slate-900">
             Datos y Respaldo
           </h2>

@@ -7,7 +7,6 @@ import {
   Table2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   CompanyBadge,
   SiafBadge,
@@ -26,7 +25,6 @@ import {
 type ViewMode = 'kanban' | 'table';
 
 export function DossiersPage() {
-  const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<ViewMode>('kanban');
 
   const companies = useAppStore((s) => s.companies);
@@ -39,6 +37,7 @@ export function DossiersPage() {
   const setFilters = useAppStore((s) => s.setFilters);
   const resetFilters = useAppStore((s) => s.resetFilters);
   const setNewDossierModalOpen = useAppStore((s) => s.setNewDossierModalOpen);
+  const setActiveDossierId = useAppStore((s) => s.setActiveDossierId);
 
   const companyMap = useMemo(
     () => new Map(companies.map((c) => [c.id, c])),
@@ -82,14 +81,14 @@ export function DossiersPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 sm:space-y-4 lg:space-y-5">
       {/* Header + View Switch */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
             Expedientes
           </h1>
-          <p className="mt-1 text-sm text-slate-500 tabular-nums">
+          <p className="mt-0.5 text-xs text-slate-500 tabular-nums lg:mt-1 lg:text-sm">
             {filteredDossiers.length} expediente{filteredDossiers.length === 1 ? '' : 's'} ·{' '}
             <span className="font-semibold text-slate-700">
               {formatPEN(totalMontoFiltrado)}
@@ -97,32 +96,32 @@ export function DossiersPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-xs">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 sm:p-1">
             <button
               id="view-switch-kanban"
               type="button"
               onClick={() => setViewMode('kanban')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                 viewMode === 'kanban'
                   ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Kanban className="h-3.5 w-3.5" />
+              <Kanban className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               Kanban
             </button>
             <button
               id="view-switch-table"
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                 viewMode === 'table'
                   ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Table2 className="h-3.5 w-3.5" />
+              <Table2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               Tabla
             </button>
           </div>
@@ -130,22 +129,23 @@ export function DossiersPage() {
           <button
             type="button"
             onClick={() => setNewDossierModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:text-sm"
           >
-            <Plus className="h-4 w-4" />
-            Nuevo Expediente
+            <Plus className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+            <span className="sm:hidden">Nuevo</span>
+            <span className="hidden sm:inline">Nuevo Expediente</span>
           </button>
         </div>
       </div>
 
-      {/* Filtros */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Filtros: 2 columnas en móvil y tablet, 4 en escritorio xl */}
+      <div className="rounded-xl border border-slate-200 bg-white p-2.5 sm:p-3 lg:p-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-4 xl:gap-3">
           <select
             value={filters.entityId}
             onChange={(e) => setFilters({ entityId: e.target.value })}
             aria-label="Filtrar por entidad"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:text-sm"
+            className="w-full min-w-0 truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs xl:text-sm"
           >
             <option value="ALL">Todas las entidades</option>
             {entities.map((ent) => (
@@ -161,7 +161,7 @@ export function DossiersPage() {
               setFilters({ estadoSiaf: e.target.value as SiafStatus | 'ALL' })
             }
             aria-label="Filtrar por fase SIAF"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:text-sm"
+            className="w-full min-w-0 truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs xl:text-sm"
           >
             <option value="ALL">Todas las fases SIAF</option>
             {SIAF_STAGES.map((st) => (
@@ -175,7 +175,7 @@ export function DossiersPage() {
             value={filters.oficina}
             onChange={(e) => setFilters({ oficina: e.target.value })}
             aria-label="Filtrar por oficina"
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:text-sm"
+            className="w-full min-w-0 truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs xl:text-sm"
           >
             <option value="ALL">Todas las oficinas</option>
             {availableOffices.map((off) => (
@@ -185,7 +185,7 @@ export function DossiersPage() {
             ))}
           </select>
 
-          <div className="flex gap-2">
+          <div className="flex min-w-0 gap-1.5 sm:gap-2">
             <select
               value={filters.semaforo}
               onChange={(e) =>
@@ -194,7 +194,7 @@ export function DossiersPage() {
                 })
               }
               aria-label="Filtrar por semáforo"
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:text-sm"
+              className="min-w-0 flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none transition focus:border-slate-900 focus:bg-white sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs xl:text-sm"
             >
               <option value="ALL">Todo semáforo</option>
               <option value="normal">
@@ -214,9 +214,9 @@ export function DossiersPage() {
                 type="button"
                 onClick={resetFilters}
                 title="Limpiar filtros"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 sm:h-9 sm:w-9 sm:rounded-xl xl:h-10 xl:w-10"
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             ) : null}
           </div>
@@ -225,8 +225,8 @@ export function DossiersPage() {
 
       {/* Contenido: Vista Kanban o Vista Tabla */}
       {viewMode === 'kanban' ? (
-        <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-          <div className="grid min-w-[1220px] grid-cols-5 gap-3.5">
+        <div className="-mx-2.5 overflow-x-auto px-2.5 pb-2 sm:-mx-4 sm:px-4 lg:mx-0 lg:px-0">
+          <div className="grid min-w-[1040px] grid-cols-5 gap-2.5 lg:min-w-[1220px] lg:gap-3.5">
             {SIAF_STAGES.map((stage) => {
               const items = filteredDossiers.filter(
                 (d) => d.estadoSiaf === stage.key
@@ -236,27 +236,28 @@ export function DossiersPage() {
               return (
                 <div
                   key={stage.key}
-                  className={`flex flex-col rounded-2xl border border-[#E2E8F0] border-t-4 ${stage.columnBorder} bg-slate-100/70`}
+                  className="flex flex-col rounded-xl border border-slate-200 bg-slate-100/60"
                 >
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-200/70 px-3.5 py-3">
+                  <div className="flex items-start justify-between gap-2 border-b border-slate-200/80 px-3 py-2.5 lg:px-3.5 lg:py-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h2 className="truncate text-xs font-extrabold tracking-wide text-slate-800 uppercase">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${stage.dotColor}`} />
+                        <h2 className="truncate text-[11px] font-bold tracking-wide text-slate-800 uppercase lg:text-xs">
                           {stage.shortLabel}
                         </h2>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-600 shadow-xs">
+                        <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-600 lg:px-2 lg:text-[11px]">
                           {items.length}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs font-bold tabular-nums text-slate-500">
+                      <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-slate-500 lg:text-xs">
                         {formatPEN(columnTotal)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-1 flex-col gap-3 p-2.5">
+                  <div className="flex flex-1 flex-col gap-2 p-2 lg:gap-2.5 lg:p-2.5">
                     {items.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-400">
+                      <div className="rounded-xl border border-dashed border-slate-300 px-2.5 py-4 text-center text-[11px] text-slate-400 lg:px-3 lg:py-6 lg:text-xs">
                         Sin expedientes
                       </div>
                     ) : (
@@ -266,12 +267,17 @@ export function DossiersPage() {
                         return (
                           <article
                             key={dossier.id}
-                            onClick={() => navigate(`/expedientes/${dossier.id}`)}
-                            className="cursor-pointer overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+                            onClick={() => setActiveDossierId(dossier.id)}
+                            className="cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-slate-300 lg:p-3.5"
                           >
-                            {/* Empresa + Semáforo */}
+                            {/* 1. Entidad + Semáforo */}
                             <div className="flex items-center justify-between gap-2">
-                              <CompanyBadge company={company} compact />
+                              <p className="flex min-w-0 items-center gap-1 text-[11px] font-semibold text-slate-900 lg:text-xs">
+                                <Landmark className="h-3 w-3 shrink-0 text-slate-400 lg:h-3.5 lg:w-3.5" />
+                                <span className="truncate">
+                                  {entity?.nombre ?? 'Entidad'}
+                                </span>
+                              </p>
                               <TrafficLightBadge
                                 fechaIngresoOficina={dossier.fechaIngresoOficina}
                                 estadoSiaf={dossier.estadoSiaf}
@@ -279,42 +285,27 @@ export function DossiersPage() {
                               />
                             </div>
 
-                            {/* Municipalidad */}
-                            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                              <Landmark className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                              <span className="line-clamp-1">
-                                {entity?.nombre ?? 'Entidad'}
+                            {/* 2. Monto + Código OC/SIAF */}
+                            <div className="mt-2 flex items-baseline justify-between gap-2">
+                              <span className="text-xs font-bold tabular-nums text-slate-900 lg:text-sm">
+                                {formatPEN(dossier.monto)}
                               </span>
-                            </p>
-
-                            {/* Concepto */}
-                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                              {dossier.concepto}
-                            </p>
-
-                            {/* Códigos */}
-                            <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold tabular-nums">
-                              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                                {dossier.nroOrden}
-                              </span>
-                              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600">
-                                SIAF {dossier.nroSiaf}
+                              <span className="truncate font-mono text-[10px] font-medium tabular-nums text-slate-500 lg:text-[11px]">
+                                {dossier.nroOrden} · {dossier.nroSiaf}
                               </span>
                             </div>
 
-                            {/* Oficina Actual destacada */}
-                            <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50/70 px-2.5 py-1.5 text-xs font-bold text-blue-900">
-                              <MapPin className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                            {/* 3. Oficina Actual (sutil, sin caja azul pesada) */}
+                            <div className="mt-2 flex items-center gap-1 text-[11px] font-medium text-slate-600 lg:text-xs">
+                              <MapPin className="h-3 w-3 shrink-0 text-slate-400 lg:h-3.5 lg:w-3.5" />
                               <span className="truncate">{dossier.oficinaActual}</span>
                             </div>
 
-                            {/* Monto */}
-                            <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                              <span className="min-w-0 truncate text-[11px] font-medium tabular-nums text-slate-400">
+                            {/* 4. Empresa */}
+                            <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                              <CompanyBadge company={company} compact />
+                              <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-400">
                                 {dossier.nroTramiteInterno}
-                              </span>
-                              <span className="shrink-0 whitespace-nowrap text-sm font-extrabold tabular-nums text-slate-900">
-                                {formatPEN(dossier.monto)}
                               </span>
                             </div>
                           </article>
@@ -328,22 +319,20 @@ export function DossiersPage() {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           {filteredDossiers.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm text-slate-500">
+            <div className="px-4 py-8 text-center text-xs text-slate-500 lg:px-6 lg:py-12 lg:text-sm">
               No se encontraron expedientes con los filtros actuales.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[700px] border-collapse text-left text-xs lg:min-w-[820px] lg:text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                    <th className="px-5 py-3">Empresa / Códigos</th>
-                    <th className="px-4 py-3">Entidad & Concepto</th>
-                    <th className="px-4 py-3">Oficina Actual</th>
-                    <th className="px-4 py-3">Fase SIAF</th>
-                    <th className="px-4 py-3">Días</th>
-                    <th className="px-5 py-3 text-right">Monto</th>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-semibold tracking-wider text-slate-500 uppercase lg:text-[11px]">
+                    <th className="px-3.5 py-2.5 lg:px-5 lg:py-3">Entidad / Expediente</th>
+                    <th className="px-3 py-2.5 lg:px-4 lg:py-3">Oficina Actual</th>
+                    <th className="px-3 py-2.5 lg:px-4 lg:py-3">Fase SIAF / Semáforo</th>
+                    <th className="px-3.5 py-2.5 text-right lg:px-5 lg:py-3">Monto</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -353,45 +342,37 @@ export function DossiersPage() {
                     return (
                       <tr
                         key={dossier.id}
-                        onClick={() => navigate(`/expedientes/${dossier.id}`)}
+                        onClick={() => setActiveDossierId(dossier.id)}
                         className="cursor-pointer transition hover:bg-slate-50"
                       >
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          <CompanyBadge company={company} compact />
-                          <div className="mt-1.5 flex flex-col gap-0.5 font-mono text-[11px] font-semibold tabular-nums text-slate-600">
-                            <span>{dossier.nroOrden}</span>
-                            <span className="text-slate-400">SIAF {dossier.nroSiaf}</span>
-                          </div>
-                        </td>
-                        <td className="max-w-sm px-4 py-3.5">
-                          <p className="text-xs font-bold text-slate-900">
+                        <td className="px-3.5 py-2.5 lg:px-5 lg:py-3">
+                          <p className="text-xs font-semibold text-slate-900">
                             {entity?.nombre ?? 'Entidad'}
                           </p>
-                          <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
-                            {dossier.concepto}
-                          </p>
-                          <p className="mt-0.5 text-[11px] tabular-nums text-slate-400">
-                            Trámite: {dossier.nroTramiteInterno}
-                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <CompanyBadge company={company} compact />
+                            <span className="font-mono text-[11px] font-medium tabular-nums text-slate-500">
+                              {dossier.nroOrden} · SIAF {dossier.nroSiaf}
+                            </span>
+                          </div>
                         </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50/70 px-2.5 py-1 text-xs font-bold text-blue-900">
-                            <MapPin className="h-3.5 w-3.5 text-blue-600" />
+                        <td className="px-3 py-2.5 whitespace-nowrap lg:px-4 lg:py-3">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+                            <MapPin className="h-3.5 w-3.5 text-slate-400" />
                             {dossier.oficinaActual}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <SiafBadge status={dossier.estadoSiaf} />
+                        <td className="px-3 py-2.5 whitespace-nowrap lg:px-4 lg:py-3">
+                          <div className="flex items-center gap-1.5">
+                            <SiafBadge status={dossier.estadoSiaf} />
+                            <TrafficLightBadge
+                              fechaIngresoOficina={dossier.fechaIngresoOficina}
+                              estadoSiaf={dossier.estadoSiaf}
+                              thresholds={thresholds}
+                            />
+                          </div>
                         </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <TrafficLightBadge
-                            fechaIngresoOficina={dossier.fechaIngresoOficina}
-                            estadoSiaf={dossier.estadoSiaf}
-                            thresholds={thresholds}
-                            showLabel
-                          />
-                        </td>
-                        <td className="px-5 py-3.5 text-right whitespace-nowrap font-extrabold tabular-nums text-slate-900">
+                        <td className="px-3.5 py-2.5 text-right whitespace-nowrap font-bold tabular-nums text-slate-900 lg:px-5 lg:py-3">
                           {formatPEN(dossier.monto)}
                         </td>
                       </tr>

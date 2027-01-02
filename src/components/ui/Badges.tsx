@@ -34,11 +34,11 @@ export function CompanyBadge({ company, compact = false }: CompanyBadgeProps) {
 
   return (
     <span
-      className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700"
+      className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 lg:gap-1.5 lg:px-2.5 lg:text-[11px]"
       title={`${company.razonSocial} · RUC ${company.ruc}`}
     >
       <span
-        className="h-2 w-2 shrink-0 rounded-full"
+        className="h-1.5 w-1.5 shrink-0 rounded-full lg:h-2 lg:w-2"
         style={{ backgroundColor: company.colorEtiqueta }}
       />
       <span className="truncate">{displayName}</span>
@@ -54,7 +54,7 @@ export function SiafBadge({ status }: SiafBadgeProps) {
   const meta = SIAF_STAGE_MAP[status];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${meta.badgeBg} ${meta.badgeText}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap lg:gap-1.5 lg:px-2.5 lg:text-[11px] ${meta.badgeBg} ${meta.badgeText}`}
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotColor}`} />
       {meta.shortLabel}
@@ -82,7 +82,7 @@ export function TrafficLightBadge({
   if (estadoSiaf === 'PAGADO') {
     return (
       <span
-        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${meta.badgeClass}`}
+        className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap lg:gap-1.5 lg:text-[11px] ${meta.badgeClass}`}
       >
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotClass}`} />
         Pagado
@@ -92,7 +92,7 @@ export function TrafficLightBadge({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap tabular-nums ${meta.badgeClass}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap tabular-nums lg:gap-1.5 lg:text-[11px] ${meta.badgeClass}`}
       title={`${meta.label} · ${days} días en la oficina actual`}
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotClass}`} />

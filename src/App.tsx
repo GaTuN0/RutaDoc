@@ -19,10 +19,10 @@ export function App() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-3 border-slate-200 border-t-slate-900" />
-          <p className="mt-3 text-sm font-semibold text-slate-600">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-slate-900" />
+          <p className="mt-3 text-xs font-semibold text-slate-600">
             Cargando CobraEstado...
           </p>
         </div>

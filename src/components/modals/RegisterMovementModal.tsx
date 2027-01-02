@@ -214,7 +214,7 @@ export function RegisterMovementModal({
           </button>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             <CheckCircle2 className="h-4 w-4" />
             Guardar Movimiento

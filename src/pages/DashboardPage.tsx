@@ -18,7 +18,7 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import type { SiafStatus } from '../types';
 import { SIAF_STAGES } from '../utils/constants';
-import { calculateDaysInOffice, formatDatePE } from '../utils/dates';
+import { calculateDaysInOffice } from '../utils/dates';
 import { formatPEN } from '../utils/format';
 import { filterByCompanyAndSearch } from '../utils/selectors';
 
@@ -33,6 +33,7 @@ export function DashboardPage() {
   const searchQuery = useAppStore((s) => s.searchQuery);
   const setFilters = useAppStore((s) => s.setFilters);
   const setNewDossierModalOpen = useAppStore((s) => s.setNewDossierModalOpen);
+  const setActiveDossierId = useAppStore((s) => s.setActiveDossierId);
 
   const companyMap = useMemo(
     () => new Map(companies.map((c) => [c.id, c])),
@@ -106,79 +107,80 @@ export function DashboardPage() {
   const selectedCompany = companyMap.get(selectedCompanyId);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-4 lg:space-y-6">
       {/* Encabezado */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+      <div className="flex items-center justify-between gap-2 sm:items-end">
+        <div className="min-w-0">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl lg:text-2xl">
             Dashboard de Cobranza
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 sm:text-xs lg:mt-1 lg:line-clamp-none lg:text-sm">
             {selectedCompany
-              ? `Mostrando expedientes de ${selectedCompany.razonSocial} · RUC ${selectedCompany.ruc}`
-              : 'Vista consolidada multi-RUC · Control financiero SIAF y ubicación física'}
+              ? `${selectedCompany.razonSocial} · RUC ${selectedCompany.ruc}`
+              : 'Vista consolidada multi-RUC · Control SIAF y ubicación física'}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setNewDossierModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 sm:self-auto"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 sm:rounded-xl sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm"
         >
-          <Plus className="h-4 w-4" />
-          Nuevo Expediente
+          <Plus className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
+          <span className="sm:hidden">Nuevo</span>
+          <span className="hidden sm:inline">Nuevo Expediente</span>
         </button>
       </div>
 
-      {/* 4 KPI Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-slate-300">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+      {/* 4 KPI Cards: 2 columnas en móvil y tablet, 4 en escritorio xl */}
+      <section className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4 xl:gap-4">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-slate-300 sm:p-3.5 xl:p-5">
+          <div className="flex items-start justify-between gap-1.5">
+            <p className="text-[10px] leading-tight font-semibold tracking-wide text-slate-500 uppercase sm:text-[11px] xl:text-xs">
               Total por Cobrar
             </p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <Wallet className="h-4.5 w-4.5" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 sm:h-7 sm:w-7 xl:h-8 xl:w-8">
+              <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">
+          <p className="mt-1.5 truncate text-[15px] leading-tight font-bold tracking-tight tabular-nums text-slate-900 sm:mt-2 sm:text-xl xl:mt-3 xl:text-2xl">
             {formatPEN(kpis.totalPorCobrar)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
-            {kpis.totalPorCobrarCount} expedientes activos pendientes de pago
+          <p className="mt-0.5 line-clamp-1 text-[10px] leading-tight text-slate-500 tabular-nums sm:text-[11px] xl:mt-1 xl:line-clamp-none xl:text-xs">
+            {kpis.totalPorCobrarCount} exp. activos pendientes
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-amber-300">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-slate-300 sm:p-3.5 xl:p-5">
+          <div className="flex items-start justify-between gap-1.5">
+            <p className="text-[10px] leading-tight font-semibold tracking-wide text-slate-500 uppercase sm:text-[11px] xl:text-xs">
               En Devengado
             </p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Clock className="h-4.5 w-4.5" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 sm:h-7 sm:w-7 xl:h-8 xl:w-8">
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">
+          <p className="mt-1.5 truncate text-[15px] leading-tight font-bold tracking-tight tabular-nums text-slate-900 sm:mt-2 sm:text-xl xl:mt-3 xl:text-2xl">
             {formatPEN(kpis.enDevengado)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
-            {kpis.enDevengadoCount} expediente{kpis.enDevengadoCount === 1 ? '' : 's'} en Contabilidad / Tesorería
+          <p className="mt-0.5 line-clamp-1 text-[10px] leading-tight text-slate-500 tabular-nums sm:text-[11px] xl:mt-1 xl:line-clamp-none xl:text-xs">
+            {kpis.enDevengadoCount} en Contabilidad / Tesorería
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition hover:border-sky-300">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-slate-300 sm:p-3.5 xl:p-5">
+          <div className="flex items-start justify-between gap-1.5">
+            <p className="text-[10px] leading-tight font-semibold tracking-wide text-slate-500 uppercase sm:text-[11px] xl:text-xs">
               Girado por caer
             </p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              <Send className="h-4.5 w-4.5" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 sm:h-7 sm:w-7 xl:h-8 xl:w-8">
+              <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">
+          <p className="mt-1.5 truncate text-[15px] leading-tight font-bold tracking-tight tabular-nums text-slate-900 sm:mt-2 sm:text-xl xl:mt-3 xl:text-2xl">
             {formatPEN(kpis.giradoPorCaer)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
-            {kpis.giradoPorCaerCount} giro{kpis.giradoPorCaerCount === 1 ? '' : 's'} listo{kpis.giradoPorCaerCount === 1 ? '' : 's'} para abono CCI
+          <p className="mt-0.5 line-clamp-1 text-[10px] leading-tight text-slate-500 tabular-nums sm:text-[11px] xl:mt-1 xl:line-clamp-none xl:text-xs">
+            {kpis.giradoPorCaerCount} giro{kpis.giradoPorCaerCount === 1 ? '' : 's'} listo{kpis.giradoPorCaerCount === 1 ? '' : 's'} abono CCI
           </p>
         </div>
 
@@ -193,65 +195,65 @@ export function DashboardPage() {
             });
             navigate('/expedientes');
           }}
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-red-300 hover:bg-red-50/20"
+          className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 text-left transition hover:border-red-300 hover:bg-red-50/20 sm:p-3.5 xl:p-5"
         >
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+          <div className="flex items-start justify-between gap-1.5">
+            <p className="text-[10px] leading-tight font-semibold tracking-wide text-slate-500 uppercase sm:text-[11px] xl:text-xs">
               Expedientes Estancados
             </p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600">
-              <AlertTriangle className="h-4.5 w-4.5" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 sm:h-7 sm:w-7 xl:h-8 xl:w-8">
+              <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-2xl font-extrabold tracking-tight tabular-nums text-red-600">
+          <div className="mt-1.5 flex items-baseline gap-1.5 sm:mt-2 sm:gap-2 xl:mt-3">
+            <p className="text-[15px] leading-tight font-bold tracking-tight tabular-nums text-red-600 sm:text-xl xl:text-2xl">
               {kpis.estancadosCount}
             </p>
-            <span className="text-xs font-semibold text-red-600/80 tabular-nums">
-              ≥ {thresholds.criticalDays} días
+            <span className="text-[10px] font-semibold text-red-600/80 tabular-nums sm:text-[11px] xl:text-xs">
+              ≥ {thresholds.criticalDays}d
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
-            {formatPEN(kpis.estancadosMonto)} retenidos en oficinas
+          <p className="mt-0.5 line-clamp-1 text-[10px] leading-tight text-slate-500 tabular-nums sm:text-[11px] xl:mt-1 xl:line-clamp-none xl:text-xs">
+            {formatPEN(kpis.estancadosMonto)} retenidos
           </p>
         </button>
       </section>
 
       {/* Embudo / Barras horizontales por fase SIAF */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:p-6">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3.5 lg:mb-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900 lg:text-base">
               Embudo de Cobranza por Fase SIAF
             </h2>
-            <p className="text-xs text-slate-500">
-              Haz clic en una fase para abrir esos expedientes filtrados.
+            <p className="text-[11px] text-slate-500 lg:text-xs">
+              Toca una fase para ver esos expedientes filtrados.
             </p>
           </div>
           <Link
             to="/expedientes"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-slate-900 lg:text-xs"
           >
-            Ver tablero completo
-            <ArrowRight className="h-3.5 w-3.5" />
+            Ver tablero
+            <ArrowRight className="h-3 w-3 lg:h-3.5 lg:w-3.5" />
           </Link>
         </div>
 
-        <div className="space-y-3.5">
+        <div className="space-y-1.5 sm:space-y-2 lg:space-y-3">
           {funnelData.map((row) => (
             <button
               key={row.key}
               type="button"
               onClick={() => handleStageJump(row.key)}
-              className="group block w-full rounded-xl p-2 -mx-2 text-left transition hover:bg-slate-50"
+              className="group -mx-1.5 block w-full rounded-lg p-1.5 text-left transition hover:bg-slate-50 lg:-mx-2 lg:rounded-xl lg:p-2"
             >
-              <div className="mb-1.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
-                <div className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${row.dotColor}`} />
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px] sm:text-xs lg:mb-1.5 lg:gap-3 lg:text-sm">
+                <div className="flex items-center gap-1.5 lg:gap-2">
+                  <span className={`h-2 w-2 rounded-full lg:h-2.5 lg:w-2.5 ${row.dotColor}`} />
                   <span className="font-semibold text-slate-800 group-hover:text-slate-950">
                     {row.label}
                   </span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600">
+                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-600 lg:px-2 lg:text-[11px]">
                     {row.count} exp.
                   </span>
                 </div>
@@ -259,7 +261,7 @@ export function DashboardPage() {
                   {formatPEN(row.amount)}
                 </span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 sm:h-2 lg:h-2.5">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
@@ -273,18 +275,18 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Tabla: Expedientes que requieren atención hoy */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6">
+      {/* Tabla limpia (4 datos clave): Expedientes que requieren atención hoy */}
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900 lg:text-base">
               Expedientes que requieren atención hoy
             </h2>
-            <p className="text-xs text-slate-500">
-              Ordenados de mayor a menor cantidad de días sin movimiento en oficina.
+            <p className="text-[11px] text-slate-500 lg:text-xs">
+              Haz clic en una fila para ver historial y checklist en el panel lateral.
             </p>
           </div>
-          <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+          <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-500 lg:text-[11px]">
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />0–
               {thresholds.warningDays - 1}d
@@ -301,95 +303,119 @@ export function DashboardPage() {
         </div>
 
         {attentionList.length === 0 ? (
-          <div className="px-6 py-12 text-center text-sm text-slate-500">
+          <div className="px-4 py-8 text-center text-xs text-slate-500 lg:px-6 lg:py-12 lg:text-sm">
             No hay expedientes pendientes de cobro para el filtro seleccionado.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                  <th className="px-5 py-3">Semáforo</th>
-                  <th className="px-4 py-3">Expediente / Concepto</th>
-                  <th className="px-4 py-3">Entidad</th>
-                  <th className="px-4 py-3">Oficina Actual</th>
-                  <th className="px-4 py-3">Fase SIAF</th>
-                  <th className="px-5 py-3 text-right">Monto</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {attentionList.map(({ dossier }) => {
-                  const company = companyMap.get(dossier.companyId);
-                  const entity = entityMap.get(dossier.entityId);
-                  return (
-                    <tr
-                      key={dossier.id}
-                      onClick={() => navigate(`/expedientes/${dossier.id}`)}
-                      className="cursor-pointer transition hover:bg-slate-50/80"
-                    >
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+          <>
+            {/* Lista ultra-compacta de 4 datos clave para móvil */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {attentionList.map(({ dossier }) => {
+                const company = companyMap.get(dossier.companyId);
+                const entity = entityMap.get(dossier.entityId);
+                return (
+                  <button
+                    key={dossier.id}
+                    type="button"
+                    onClick={() => setActiveDossierId(dossier.id)}
+                    className="block w-full px-3 py-2.5 text-left transition active:bg-slate-50"
+                  >
+                    {/* Dato 1 y 2: Entidad + Monto */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate text-xs font-semibold text-slate-900">
+                        {entity?.nombre ?? 'Entidad'}
+                      </span>
+                      <span className="shrink-0 text-xs font-bold tabular-nums text-slate-900">
+                        {formatPEN(dossier.monto)}
+                      </span>
+                    </div>
+
+                    {/* Dato 3 y 4: Oficina actual + Semáforo/SIAF + OC */}
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <CompanyBadge company={company} compact />
+                        <span className="inline-flex min-w-0 items-center gap-1 truncate text-[11px] font-medium text-slate-600">
+                          <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+                          <span className="truncate">{dossier.oficinaActual}</span>
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <SiafBadge status={dossier.estadoSiaf} />
                         <TrafficLightBadge
                           fechaIngresoOficina={dossier.fechaIngresoOficina}
                           estadoSiaf={dossier.estadoSiaf}
                           thresholds={thresholds}
-                          showLabel
                         />
-                        <p className="mt-1 text-[11px] text-slate-400">
-                          Desde {formatDatePE(dossier.fechaIngresoOficina)}
-                        </p>
-                      </td>
-                      <td className="max-w-xs px-4 py-3.5">
-                        <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                          <CompanyBadge company={company} compact />
-                          <span className="font-mono text-xs font-semibold tabular-nums text-slate-700">
-                            {dossier.nroOrden}
-                          </span>
-                          <span className="font-mono text-[11px] tabular-nums text-slate-400">
-                            SIAF {dossier.nroSiaf}
-                          </span>
-                        </div>
-                        <p className="line-clamp-1 text-xs font-medium text-slate-700">
-                          {dossier.concepto}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-start gap-1.5">
-                          <Landmark className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                          <div>
-                            <p className="text-xs font-semibold text-slate-800">
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tabla limpia de 4 columnas en tablet y escritorio */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[680px] border-collapse text-left text-xs lg:min-w-[740px] lg:text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-semibold tracking-wider text-slate-500 uppercase lg:text-[11px]">
+                    <th className="px-4 py-2.5 lg:px-5 lg:py-3">Entidad / Expediente</th>
+                    <th className="px-3 py-2.5 lg:px-4 lg:py-3">Oficina Actual</th>
+                    <th className="px-3 py-2.5 lg:px-4 lg:py-3">Estado SIAF / Días</th>
+                    <th className="px-4 py-2.5 text-right lg:px-5 lg:py-3">Monto</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {attentionList.map(({ dossier }) => {
+                    const company = companyMap.get(dossier.companyId);
+                    const entity = entityMap.get(dossier.entityId);
+                    return (
+                      <tr
+                        key={dossier.id}
+                        onClick={() => setActiveDossierId(dossier.id)}
+                        className="cursor-pointer transition hover:bg-slate-50/90"
+                      >
+                        <td className="px-4 py-2.5 lg:px-5 lg:py-3">
+                          <div className="flex items-center gap-2">
+                            <Landmark className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <span className="truncate font-semibold text-slate-900">
                               {entity?.nombre ?? 'Entidad'}
-                            </p>
-                            <p className="text-[11px] tabular-nums text-slate-400">
-                              UE {entity?.codigoUE ?? '—'} · {dossier.nroTramiteInterno}
-                            </p>
+                            </span>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800">
-                          <MapPin className="h-3.5 w-3.5 text-blue-600" />
-                          {dossier.oficinaActual}
-                        </span>
-                        {dossier.responsableOficina ? (
-                          <p className="mt-1 text-[11px] text-slate-500">
-                            {dossier.responsableOficina}
-                          </p>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <SiafBadge status={dossier.estadoSiaf} />
-                      </td>
-                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        <span className="text-sm font-extrabold tabular-nums text-slate-900">
-                          {formatPEN(dossier.monto)}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <CompanyBadge company={company} compact />
+                            <span className="font-mono text-[11px] font-medium tabular-nums text-slate-500">
+                              {dossier.nroOrden} · SIAF {dossier.nroSiaf}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 whitespace-nowrap lg:px-4 lg:py-3">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+                            <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                            {dossier.oficinaActual}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 whitespace-nowrap lg:px-4 lg:py-3">
+                          <div className="flex items-center gap-1.5">
+                            <SiafBadge status={dossier.estadoSiaf} />
+                            <TrafficLightBadge
+                              fechaIngresoOficina={dossier.fechaIngresoOficina}
+                              estadoSiaf={dossier.estadoSiaf}
+                              thresholds={thresholds}
+                            />
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 text-right whitespace-nowrap lg:px-5 lg:py-3">
+                          <span className="text-xs font-bold tabular-nums text-slate-900 lg:text-sm">
+                            {formatPEN(dossier.monto)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>

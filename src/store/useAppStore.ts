@@ -58,6 +58,7 @@ interface AppStore {
   searchQuery: string;
   filters: DossierFilters;
   newDossierModalOpen: boolean;
+  activeDossierId: string | null;
 
   // Inicialización / Persistencia
   hydrate: () => Promise<void>;
@@ -69,6 +70,7 @@ interface AppStore {
   setFilters: (patch: Partial<DossierFilters>) => void;
   resetFilters: () => void;
   setNewDossierModalOpen: (open: boolean) => void;
+  setActiveDossierId: (id: string | null) => void;
 
   // CRUD Empresas
   addCompany: (input: Omit<Company, 'id'>) => Company;
@@ -131,6 +133,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   searchQuery: '',
   filters: { ...DEFAULT_FILTERS },
   newDossierModalOpen: false,
+  activeDossierId: null,
 
   hydrate: async () => {
     const data = await storageService.loadAll();
@@ -153,6 +156,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
       selectedCompanyId: 'ALL',
       searchQuery: '',
       filters: { ...DEFAULT_FILTERS },
+      activeDossierId: null,
     });
   },
 
@@ -162,6 +166,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     set((state) => ({ filters: { ...state.filters, ...patch } })),
   resetFilters: () => set({ filters: { ...DEFAULT_FILTERS } }),
   setNewDossierModalOpen: (open) => set({ newDossierModalOpen: open }),
+  setActiveDossierId: (id) => set({ activeDossierId: id }),
 
   addCompany: (input) => {
     const newCompany: Company = {
@@ -303,8 +308,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
   deleteDossier: (id) => {
     set((state) => {
       const dossiers = state.dossiers.filter((d) => d.id !== id);
+      const activeDossierId =
+        state.activeDossierId === id ? null : state.activeDossierId;
       persistSnapshot({ ...state, dossiers });
-      return { dossiers };
+      return { dossiers, activeDossierId };
     });
   },
 
