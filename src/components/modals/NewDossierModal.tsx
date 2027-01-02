@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -31,6 +32,12 @@ interface NewDossierModalProps {
   open: boolean;
   onClose: () => void;
 }
+
+const INPUT_CLASS =
+  'w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-sm';
+
+const LABEL_CLASS =
+  'mb-1 block text-[11px] font-semibold text-slate-700 lg:mb-1.5 lg:text-xs';
 
 export function NewDossierModal({ open, onClose }: NewDossierModalProps) {
   const navigate = useNavigate();
@@ -141,17 +148,37 @@ export function NewDossierModal({ open, onClose }: NewDossierModalProps) {
       title="Nuevo Expediente"
       subtitle="Registra la orden, código SIAF y la oficina inicial del trámite."
       maxWidthClass="max-w-2xl"
+      footer={
+        <div className="flex items-center justify-between gap-2 lg:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition active:scale-95 hover:bg-slate-50 lg:flex-none lg:px-4 lg:py-2.5 lg:text-sm"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            form="new-dossier-form"
+            disabled={isSubmitting || companies.length === 0 || entities.length === 0}
+            className="inline-flex flex-[1.6] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition active:scale-95 hover:bg-slate-800 disabled:opacity-50 lg:flex-none lg:px-5 lg:py-2.5 lg:text-sm"
+          >
+            <Check className="h-3.5 w-3.5 lg:hidden" />
+            Guardar Expediente
+          </button>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Empresa (RUC) *
-            </label>
-            <select
-              {...register('companyId')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            >
+      <form
+        id="new-dossier-form"
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-2.5 lg:space-y-4"
+      >
+        {/* Fila 1: Empresa + Entidad (2 columnas incluso en móvil y tablet) */}
+        <div className="grid grid-cols-2 gap-2 lg:gap-4">
+          <div className="min-w-0">
+            <label className={LABEL_CLASS}>Empresa (RUC) *</label>
+            <select {...register('companyId')} className={`${INPUT_CLASS} truncate`}>
               {companies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.razonSocial} ({c.ruc})
@@ -159,18 +186,13 @@ export function NewDossierModal({ open, onClose }: NewDossierModalProps) {
               ))}
             </select>
             {errors.companyId ? (
-              <p className="mt-1 text-xs text-red-600">{errors.companyId.message}</p>
+              <p className="mt-0.5 text-[11px] text-red-600">{errors.companyId.message}</p>
             ) : null}
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Entidad / Municipalidad *
-            </label>
-            <select
-              {...register('entityId')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            >
+          <div className="min-w-0">
+            <label className={LABEL_CLASS}>Entidad / Mun. *</label>
+            <select {...register('entityId')} className={`${INPUT_CLASS} truncate`}>
               {entities.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.nombre} (UE {e.codigoUE})
@@ -178,113 +200,100 @@ export function NewDossierModal({ open, onClose }: NewDossierModalProps) {
               ))}
             </select>
             {errors.entityId ? (
-              <p className="mt-1 text-xs text-red-600">{errors.entityId.message}</p>
+              <p className="mt-0.5 text-[11px] text-red-600">{errors.entityId.message}</p>
             ) : null}
           </div>
         </div>
 
+        {/* Fila 2: Concepto */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-            Concepto / Descripción del cobro *
-          </label>
+          <label className={LABEL_CLASS}>Concepto / Descripción *</label>
           <input
             type="text"
             placeholder="Ej. Suministro de materiales de construcción para obra vial"
             {...register('concepto')}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            className={INPUT_CLASS}
           />
           {errors.concepto ? (
-            <p className="mt-1 text-xs text-red-600">{errors.concepto.message}</p>
+            <p className="mt-0.5 text-[11px] text-red-600">{errors.concepto.message}</p>
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Monto (S/) *
-            </label>
+        {/* Fila 3: Monto + N.° Orden + Año */}
+        <div className="grid grid-cols-12 gap-2 lg:gap-4">
+          <div className="col-span-5 min-w-0 lg:col-span-4">
+            <label className={LABEL_CLASS}>Monto (S/) *</label>
             <input
               type="number"
               step="0.01"
               placeholder="0.00"
               {...register('monto', { valueAsNumber: true })}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm tabular-nums text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={`${INPUT_CLASS} tabular-nums`}
             />
             {errors.monto ? (
-              <p className="mt-1 text-xs text-red-600">{errors.monto.message}</p>
+              <p className="mt-0.5 text-[11px] text-red-600">{errors.monto.message}</p>
             ) : null}
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              N.° Orden (OC/OS) *
-            </label>
+          <div className="col-span-4 min-w-0 lg:col-span-4">
+            <label className={LABEL_CLASS}>N.° Orden *</label>
             <input
               type="text"
               placeholder="OC-00590"
               {...register('nroOrden')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm uppercase tabular-nums text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={`${INPUT_CLASS} uppercase tabular-nums`}
             />
             {errors.nroOrden ? (
-              <p className="mt-1 text-xs text-red-600">{errors.nroOrden.message}</p>
+              <p className="mt-0.5 text-[11px] text-red-600">{errors.nroOrden.message}</p>
             ) : null}
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Año Fiscal *
-            </label>
+          <div className="col-span-3 min-w-0 lg:col-span-4">
+            <label className={LABEL_CLASS}>Año *</label>
             <input
               type="number"
               {...register('anio', { valueAsNumber: true })}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm tabular-nums text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={`${INPUT_CLASS} tabular-nums`}
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              N.° Expediente SIAF *
-            </label>
+        {/* Fila 4: N.° SIAF + HT/CUT */}
+        <div className="grid grid-cols-2 gap-2 lg:gap-4">
+          <div className="min-w-0">
+            <label className={LABEL_CLASS}>N.° SIAF *</label>
             <input
               type="text"
               placeholder="0000003492"
               {...register('nroSiaf')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm tabular-nums text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={`${INPUT_CLASS} tabular-nums`}
             />
             {errors.nroSiaf ? (
-              <p className="mt-1 text-xs text-red-600">{errors.nroSiaf.message}</p>
+              <p className="mt-0.5 text-[11px] text-red-600">{errors.nroSiaf.message}</p>
             ) : null}
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              N.° Trámite Interno (HT/CUT) *
-            </label>
+          <div className="min-w-0">
+            <label className={LABEL_CLASS}>Trámite (HT/CUT) *</label>
             <input
               type="text"
               placeholder="HT-2026-023410"
               {...register('nroTramiteInterno')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm uppercase tabular-nums text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={`${INPUT_CLASS} uppercase tabular-nums`}
             />
             {errors.nroTramiteInterno ? (
-              <p className="mt-1 text-xs text-red-600">
+              <p className="mt-0.5 text-[11px] text-red-600">
                 {errors.nroTramiteInterno.message}
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Fase SIAF inicial *
-            </label>
-            <select
-              {...register('estadoSiaf')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            >
+        {/* Fila 5 y 6: 2 columnas compactas en móvil/tablet; 3+2 en escritorio */}
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-6 lg:gap-4">
+          <div className="col-span-1 min-w-0 lg:col-span-2">
+            <label className={LABEL_CLASS}>Fase SIAF *</label>
+            <select {...register('estadoSiaf')} className={`${INPUT_CLASS} truncate`}>
               {SIAF_STAGES.map((stage) => (
                 <option key={stage.key} value={stage.key}>
                   {stage.label}
@@ -293,14 +302,9 @@ export function NewDossierModal({ open, onClose }: NewDossierModalProps) {
             </select>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Oficina Actual *
-            </label>
-            <select
-              {...register('oficinaActual')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-            >
+          <div className="col-span-1 min-w-0 lg:col-span-2">
+            <label className={LABEL_CLASS}>Oficina Actual *</label>
+            <select {...register('oficinaActual')} className={`${INPUT_CLASS} truncate`}>
               {officeOptions.map((office) => (
                 <option key={office} value={office}>
                   {office}
@@ -309,59 +313,34 @@ export function NewDossierModal({ open, onClose }: NewDossierModalProps) {
             </select>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Fecha ingreso oficina
-            </label>
+          <div className="col-span-1 min-w-0 lg:col-span-2">
+            <label className={LABEL_CLASS}>Fecha ingreso</label>
             <input
               type="date"
               {...register('fechaIngreso')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm tabular-nums text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={`${INPUT_CLASS} tabular-nums`}
             />
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Responsable / Funcionario
-            </label>
+          <div className="col-span-1 min-w-0 lg:col-span-3">
+            <label className={LABEL_CLASS}>Responsable</label>
             <input
               type="text"
               placeholder="Ej. CPC. Ana Morales"
               {...register('responsableOficina')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Nota inicial (opcional)
-            </label>
+          <div className="col-span-2 min-w-0 lg:col-span-3">
+            <label className={LABEL_CLASS}>Nota inicial (opcional)</label>
             <input
               type="text"
               placeholder="Ej. Se entregó cargo con factura y guía"
               {...register('notaInicial')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className={INPUT_CLASS}
             />
           </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting || companies.length === 0 || entities.length === 0}
-            className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
-          >
-            Guardar Expediente
-          </button>
         </div>
       </form>
     </Modal>
