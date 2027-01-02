@@ -1,5 +1,6 @@
 import { ArrowLeft, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useSwipeDownClose } from '../../utils/useSwipeDownClose';
 
 interface ModalProps {
   open: boolean;
@@ -20,13 +21,11 @@ export function Modal({
   footer,
   children,
 }: ModalProps) {
-  const [dragOffsetY, setDragOffsetY] = useState(0);
-  const touchStartYRef = useRef<number | null>(null);
+  const { dragOffsetY, reset, swipeHandlers } = useSwipeDownClose(onClose);
 
   useEffect(() => {
     if (!open) {
-      setDragOffsetY(0);
-      touchStartYRef.current = null;
+      reset();
       return;
     }
     const handleKey = (e: KeyboardEvent) => {
@@ -39,31 +38,10 @@ export function Modal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, onClose]);
 
   if (!open) return null;
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    touchStartYRef.current = e.touches[0]?.clientY ?? null;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (touchStartYRef.current === null) return;
-    const currentY = e.touches[0]?.clientY ?? touchStartYRef.current;
-    const delta = Math.max(0, currentY - touchStartYRef.current);
-    setDragOffsetY(delta);
-  };
-
-  const handleTouchEnd = () => {
-    if (dragOffsetY > 75) {
-      setDragOffsetY(0);
-      touchStartYRef.current = null;
-      onClose();
-      return;
-    }
-    setDragOffsetY(0);
-    touchStartYRef.current = null;
-  };
 
   return (
     <div
@@ -88,9 +66,7 @@ export function Modal({
       >
         {/* Barra superior + gesto deslizar hacia abajo en móvil/tablet */}
         <div
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+          {...swipeHandlers}
           className="shrink-0 touch-none border-b border-slate-100 bg-slate-50/50 px-3.5 py-2.5 lg:bg-white lg:px-6 lg:py-4"
         >
           <div className="flex items-center justify-between gap-2 lg:items-start lg:gap-4">
